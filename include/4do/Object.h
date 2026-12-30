@@ -1471,11 +1471,14 @@ namespace fdo
 						hash_combine(h, va.pos.x);
 						hash_combine(h, va.pos.y);
 						hash_combine(h, va.pos.z);
+						hash_combine(h, va.pos.w);
 						hash_combine(h, va.norm.x);
 						hash_combine(h, va.norm.y);
 						hash_combine(h, va.norm.z);
+						hash_combine(h, va.norm.w);
 						hash_combine(h, va.uvw.u);
 						hash_combine(h, va.uvw.v);
+						hash_combine(h, va.uvw.w);
 						hash_combine(h, va.col.r);
 						hash_combine(h, va.col.g);
 						hash_combine(h, va.col.b);
