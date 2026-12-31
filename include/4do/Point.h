@@ -8,8 +8,8 @@ namespace fdo
 	{
 		float x,y,z,w;
 
-		Point(float x = 0, float y = 0, float z = 0, float w = 0) : x(x), y(y), z(z), w(w) {}
-		Point(float v) : x(v), y(v), z(v), w(v) {}
+		Point(float v = 0.0f) : x(v), y(v), z(v), w(v) {}
+		Point(float x, float y, float z, float w) : x(x), y(y), z(z), w(w) {}
 		Point(const Point& other)
 		{
 			this->x = other.x;
@@ -272,4 +272,22 @@ namespace std
 	{
 		return p.toString();
 	}
+}
+
+namespace std
+{
+	template<>
+	struct hash<fdo::Point>
+	{
+		size_t operator()(const fdo::Point& v) const noexcept
+		{
+			size_t seed = 0;
+			hash<float> hasher;
+			fdo::utils::hash_combine(seed, hasher(v.x));
+			fdo::utils::hash_combine(seed, hasher(v.y));
+			fdo::utils::hash_combine(seed, hasher(v.z));
+			fdo::utils::hash_combine(seed, hasher(v.w));
+			return seed;
+		}
+	};
 }

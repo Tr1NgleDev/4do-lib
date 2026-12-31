@@ -21,7 +21,6 @@
 #include <locale>
 #include <functional>
 
-// utils (mostly for strings)
 namespace fdo::utils
 {
 	inline constexpr void trimStart(std::string& s)
@@ -122,5 +121,11 @@ namespace fdo::utils
 	inline constexpr bool vectorContains(const std::vector<T>& vec, const T& obj)
 	{
 		return std::find(vec.begin(), vec.end(), obj) != vec.end();
+	}
+	
+	inline void hash_combine(size_t &seed, size_t hash)
+	{
+		hash += 0x9e3779b9 + (seed << 6) + (seed >> 2);
+		seed ^= hash;
 	}
 }

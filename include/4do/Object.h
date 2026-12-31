@@ -1138,7 +1138,7 @@ namespace fdo
 		/**
 		 * @return The median point of all vertices.
 		 */
-		Point getCenter()
+		Point getCenter() const
 		{
 			if(vertices.empty()) return {0,0,0,0};
 
@@ -1258,7 +1258,7 @@ namespace fdo
 			return *this;
 		}
 
-		std::string save4DO(const std::vector<std::string>& comments)
+		std::string save4DO(const std::vector<std::string>& comments) const
 		{
 			std::string result = "# Generated with 4DO-Lib\n";
 
@@ -1268,6 +1268,10 @@ namespace fdo
 			result += "\n# Header\n";
 			result += std::format("4DO {}\n", specVer);
 			result += std::format("orient {}\n", orientation.toString());
+
+			Format tformat = this->tformat;
+			Format pformat = this->pformat;
+
 			if(!tetrahedra.empty())
 			{
 				tformat = tetrahedra[0].guessFormat();
@@ -1338,7 +1342,7 @@ namespace fdo
 			return result;
 		}
 
-		std::string save4DO() { return save4DO({}); }
+		std::string save4DO() const { return save4DO({}); }
 
 		/**
 		 * Saves the Object in 4DO file format to the given `path`.
@@ -1346,7 +1350,7 @@ namespace fdo
 		 * @param comments Custom comments to be added to the top of the file.
 		 * @returns `false` if failed, otherwise `true`.
 		 */
-		bool save4DOToFile(const std::string& path, const std::vector<std::string>& comments)
+		bool save4DOToFile(const std::string& path, const std::vector<std::string>& comments) const
 		{
 			std::ofstream file = std::ofstream(path);
 			if(!file.is_open())
@@ -1367,7 +1371,110 @@ namespace fdo
 		 * @param path The output filepath.
 		 * @returns `false` if failed, otherwise `true`.
 		 */
-		bool save4DOToFile(const std::string& path) { return save4DOToFile(path, {}); }
+		bool save4DOToFile(const std::string& path) const { return save4DOToFile(path, {}); }
+
+		/**
+		 * Optimizes the Object data by removing duplicate data.
+		 * @returns The optimized Object.
+		 */
+		fdo::Object optimize() const
+		{
+			fdo::Object result{};
+
+			std::vector<fdo::Tetrahedron> tets;
+			std::vector<fdo::Point> verts;
+			std::vector<fdo::Point> norms;
+			std::vector<fdo::TexCoord> coords;
+			std::vector<fdo::Color> colors;
+
+			std::unordered_map<fdo::Point, uint32_t> vertsMap;
+			std::unordered_map<fdo::Point, uint32_t> normsMap;
+			std::unordered_map<fdo::TexCoord, uint32_t> coordsMap;
+			std::unordered_map<fdo::Color, uint32_t> colorsMap;
+
+			for (auto& tet : tetrahedra)
+			{
+				fdo::Tetrahedron newTet{};
+
+				for (int i = 0; i < 4; ++i)
+				{
+					if (tet.vIndices[0] != -1)
+					{
+						const auto& v = vertices[tet.vIndices[i]];
+						auto it = vertsMap.find(v);
+						if (it != vertsMap.end())
+						{
+							newTet.vIndices[i] = it->second;
+						}
+						else
+						{
+							uint32_t newInd = verts.size();
+							verts.emplace_back(v);
+							vertsMap[v] = newInd;
+							newTet.vIndices[i] = newInd;
+						}
+					}
+					if (tet.vnIndices[0] != -1)
+					{
+						const auto& v = normals[tet.vnIndices[i]];
+						auto it = normsMap.find(v);
+						if (it != normsMap.end())
+						{
+							newTet.vnIndices[i] = it->second;
+						}
+						else
+						{
+							uint32_t newInd = norms.size();
+							norms.emplace_back(v);
+							normsMap[v] = newInd;
+							newTet.vnIndices[i] = newInd;
+						}
+					}
+					if (tet.vtIndices[0] != -1)
+					{
+						const auto& v = texCoords[tet.vtIndices[i]];
+						auto it = coordsMap.find(v);
+						if (it != coordsMap.end())
+						{
+							newTet.vtIndices[i] = it->second;
+						}
+						else
+						{
+							uint32_t newInd = coords.size();
+							coords.emplace_back(v);
+							coordsMap[v] = newInd;
+							newTet.vtIndices[i] = newInd;
+						}
+					}
+					if (tet.coIndices[0] != -1)
+					{
+						const auto& v = colors[tet.coIndices[i]];
+						auto it = colorsMap.find(v);
+						if (it != colorsMap.end())
+						{
+							newTet.coIndices[i] = it->second;
+						}
+						else
+						{
+							uint32_t newInd = colors.size();
+							colors.emplace_back(v);
+							colorsMap[v] = newInd;
+							newTet.coIndices[i] = newInd;
+						}
+					}
+				}
+
+				tets.emplace_back(newTet);
+			}
+
+			for (auto& vert : verts) result.pushVertex(vert);
+			for (auto& norm : norms) result.pushNormal(norm);
+			for (auto& coord : coords) result.pushTexCoord(coord);
+			for (auto& color : colors) result.pushColor(color);
+			for (auto& tet : tets) result.pushTetrahedron(tet);
+
+			return result;
+		}
 
 		/**
 		 * Converts the Object data into GPU-compatible single index buffer format.
@@ -1385,7 +1492,7 @@ namespace fdo
 			std::vector<fdo::TexCoord>* uvw = nullptr,
 			std::vector<fdo::Color>* col = nullptr,
 			bool optimizeData = true
-		)
+		) const
 		{
 			if (!pos && !norm && !uvw && !col)
 				return;
@@ -1499,10 +1606,10 @@ namespace fdo
 				{
 					HashVertData v
 					{
-						(pos ? pos->at(ind) : fdo::Point{0,0,0,0}),
-						(norm ? norm->at(ind) : fdo::Point{0,0,0,0}),
-						(uvw ? uvw->at(ind) : fdo::TexCoord{0,0,0}),
-						(col ? col->at(ind) : fdo::Color{0,0,0,0}),
+						(pos && ind < pos->size() ? pos->at(ind) : fdo::Point{0,0,0,0}),
+						(norm && ind < norm->size() ? norm->at(ind) : fdo::Point{0,0,0,0}),
+						(uvw && ind < uvw->size() ? uvw->at(ind) : fdo::TexCoord{0,0,0}),
+						(col && ind < col->size() ? col->at(ind) : fdo::Color{0,0,0,0}),
 					};
 
 					auto it = vertexMap.find(v);

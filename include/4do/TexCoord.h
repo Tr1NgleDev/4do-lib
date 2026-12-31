@@ -10,8 +10,8 @@ namespace fdo
 		union { float v,y,j; };
 		union { float w,z,k; };
 
-		TexCoord(float u = 0, float v = 0, float w = 0) : u(u), v(v), w(w) {}
-		TexCoord(float v) : u(v), v(v), w(v) {}
+		TexCoord(float v = 0.0f) : u(v), v(v), w(v) {}
+		TexCoord(float u, float v, float w) : u(u), v(v), w(w) {}
 		TexCoord(const TexCoord& other)
 		{
 			this->u = other.u;
@@ -227,4 +227,21 @@ namespace std
 	{
 		return c.toString();
 	}
+}
+
+namespace std
+{
+	template<>
+	struct hash<fdo::TexCoord>
+	{
+		size_t operator()(const fdo::TexCoord& v) const noexcept
+		{
+			size_t seed = 0;
+			hash<float> hasher;
+			fdo::utils::hash_combine(seed, hasher(v.u));
+			fdo::utils::hash_combine(seed, hasher(v.v));
+			fdo::utils::hash_combine(seed, hasher(v.w));
+			return seed;
+		}
+	};
 }

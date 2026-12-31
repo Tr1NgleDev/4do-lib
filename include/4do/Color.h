@@ -226,3 +226,16 @@ namespace std
 		return c.toString();
 	}
 }
+
+namespace std
+{
+	template<>
+	struct hash<fdo::Color>
+	{
+		size_t operator()(const fdo::Color& v) const noexcept
+		{
+			size_t seed = *(uint32_t*)&v;
+			return seed;
+		}
+	};
+}
