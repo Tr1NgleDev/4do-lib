@@ -1400,7 +1400,7 @@ namespace fdo
 				{
 					if (tet.vIndices[0] != -1)
 					{
-						const auto& v = vertices[tet.vIndices[i]];
+						const auto& v = this->vertices[tet.vIndices[i]];
 						auto it = vertsMap.find(v);
 						if (it != vertsMap.end())
 						{
@@ -1416,7 +1416,7 @@ namespace fdo
 					}
 					if (tet.vnIndices[0] != -1)
 					{
-						const auto& v = normals[tet.vnIndices[i]];
+						const auto& v = this->normals[tet.vnIndices[i]];
 						auto it = normsMap.find(v);
 						if (it != normsMap.end())
 						{
@@ -1432,7 +1432,7 @@ namespace fdo
 					}
 					if (tet.vtIndices[0] != -1)
 					{
-						const auto& v = texCoords[tet.vtIndices[i]];
+						const auto& v = this->texCoords[tet.vtIndices[i]];
 						auto it = coordsMap.find(v);
 						if (it != coordsMap.end())
 						{
@@ -1448,7 +1448,7 @@ namespace fdo
 					}
 					if (tet.coIndices[0] != -1)
 					{
-						const auto& v = colors[tet.coIndices[i]];
+						const auto& v = this->colors[tet.coIndices[i]];
 						auto it = colorsMap.find(v);
 						if (it != colorsMap.end())
 						{
